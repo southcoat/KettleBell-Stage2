@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="KB Stage 2"/>
+<meta name="theme-color" content="#0a0f0a"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Kettlebell Stage 2</title>
+<style>
+  :root {
+    --accent: #27ae60;
+    --accent2: #E85C2E;
+    --bg: #0a0f0a;
+    --surface: #141a14;
+    --surface2: #1c241c;
+    --text: #eef2ee;
+    --muted: #6a7a6a;
+    --power: #E85C2E;
+    --hinge: #e6b800;
+    --press: #9b59b6;
+    --pull: #27ae60;
+    --carry: #4a9eff;
+    --tgu: #e84393;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; }
+  body { padding: calc(var(--safe-top) + 20px) 14px calc(var(--safe-bot) + 60px); max-width: 640px; margin: 0 auto; }
+
+  .eyebrow { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 6px; font-family: monospace; }
+  h1 { font-size: 28px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+
+  .banner { border-radius: 8px; padding: 9px 12px; font-size: 12px; line-height: 1.5; margin-bottom: 8px; }
+  .banner-green  { background: rgba(39,174,96,.12); border: 1px solid rgba(39,174,96,.3); color: #cde8d4; }
+  .banner-orange { background: rgba(232,92,46,.1); border: 1px solid rgba(232,92,46,.25); color: #ddd; }
+  .banner-blue   { background: #0c1c2e; border: 1px solid #1e3a5a; color: #aaa; font-size: 11px; }
+  .banner strong { color: var(--accent); }
+  .banner-orange strong { color: var(--accent2); }
+  .banner-blue strong { color: #4a9eff; }
+
+  /* Stage 1 link pill */
+  .stage-link { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid #2a3a2a; border-radius: 20px; padding: 6px 12px; font-size: 11px; color: var(--muted); text-decoration: none; margin-bottom: 14px; }
+  .stage-link span { color: var(--accent); font-weight: 700; }
+
+  /* Collapsible sections */
+  .section-header { background: var(--surface); border: 1px solid #2a3a2a; border-radius: 10px; padding: 11px 14px; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  .section-header span { font-weight: 700; font-size: 13px; }
+  .section-header .chevron { color: var(--muted); font-size: 12px; transition: transform .2s; }
+  .section-header.open .chevron { transform: rotate(180deg); }
+  .section-body { display: none; margin-bottom: 14px; }
+  .section-body.open { display: block; }
+
+  /* Schedule */
+  .schedule-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-cell { flex: 1 0 70px; border-radius: 8px; padding: 8px 6px; text-align: center; border: 1px solid #2a3a2a; }
+  .day-cell.active { background: rgba(39,174,96,.12); border-color: rgba(39,174,96,.35); }
+  .day-label { font-size: 11px; font-weight: 800; margin-bottom: 3px; }
+  .day-cell.active .day-label { color: var(--accent); }
+  .day-cell:not(.active) .day-label { color: var(--muted); }
+  .day-rec { font-size: 10px; line-height: 1.4; }
+  .day-cell.active .day-rec { color: var(--text); }
+  .day-cell:not(.active) .day-rec { color: #333; }
+
+  /* Timing */
+  .timing-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+  .timing-card { flex: 1 0 180px; background: var(--surface); border: 1px solid #2a3a2a; border-radius: 8px; padding: 12px 14px; }
+  .timing-phase { font-size: 10px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; font-family: monospace; }
+  .timing-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .timing-row.total { color: var(--text); font-weight: 700; border-top: 1px solid #2a3a2a; padding-top: 8px; margin-top: 8px; }
+  .timing-row.total .timing-val { color: var(--accent); }
+  .timing-hint { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 10px; }
+
+  /* Section label */
+  .section-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 8px; font-family: monospace; }
+
+  /* Workout tabs */
+  .workout-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab { flex: 1; padding: 11px 0; border-radius: 8px; border: none; cursor: pointer; font-weight: 800; font-size: 14px; font-family: Georgia, serif; transition: all .15s; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .tab:not(.active) { background: var(--surface); color: var(--muted); }
+  .tab-sub { font-size: 10px; font-weight: 400; margin-top: 2px; opacity: .8; display: block; }
+
+  /* Legend */
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #888; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Cards */
+  .card { border-radius: 10px; padding: 13px 14px; cursor: pointer; transition: background .2s, border-color .2s; margin-bottom: 7px; border: 1px solid #2a3a2a; background: var(--surface); user-select: none; }
+  .card.open { background: var(--surface2); border-color: rgba(39,174,96,.4); }
+  .card-header { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .card-left { display: flex; align-items: center; gap: 10px; }
+  .card-num { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; background: rgba(39,174,96,.18); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+  .card-name { font-weight: 700; font-size: 14px; color: var(--text); }
+  .card-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .card-right { display: flex; align-items: center; gap: 8px; }
+  .card-chevron { color: var(--muted); font-size: 12px; transition: transform .2s; }
+  .card.open .card-chevron { transform: rotate(180deg); }
+  .badge { border-radius: 4px; padding: 2px 8px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-family: monospace; }
+  .card-body { display: none; margin-top: 13px; border-top: 1px solid #2a3a2a; padding-top: 12px; }
+  .card.open .card-body { display: block; }
+
+  /* NEW badge */
+  .new-badge { background: rgba(232,92,46,.2); color: var(--accent2); border: 1px solid rgba(232,92,46,.4); border-radius: 4px; padding: 1px 6px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-family: monospace; margin-left: 4px; vertical-align: middle; }
+
+  /* Stage 1 bridge note */
+  .bridge { background: rgba(39,174,96,.08); border: 1px solid rgba(39,174,96,.2); border-radius: 6px; padding: 7px 10px; margin-bottom: 10px; font-size: 11px; color: #8abf96; line-height: 1.5; }
+  .bridge strong { color: var(--accent); }
+
+  /* Demo link */
+  .demo-link { display: flex; align-items: center; gap: 12px; background: #0c1c2e; border: 1px solid #1e3a5a; border-radius: 8px; padding: 11px 13px; margin-bottom: 12px; text-decoration: none; color: var(--text); }
+  .demo-icon { font-size: 20px; flex-shrink: 0; }
+  .demo-label { font-size: 10px; color: #4a9eff; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .08em; font-family: monospace; }
+  .demo-name { font-size: 13px; color: #ddd; }
+  .demo-link.guide { background: #111; border-color: #2a3a2a; }
+  .demo-link.guide .demo-label { color: #888; }
+
+  /* Load chips */
+  .load-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .load-chip { background: #111; border-radius: 6px; padding: 5px 10px; font-size: 11px; }
+  .load-chip .lc-label { color: var(--muted); }
+  .load-chip .lc-val { color: var(--text); font-weight: 600; }
+
+  /* Cues */
+  .cue-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; font-family: monospace; }
+  .cue-text { font-size: 13px; color: #ccc; line-height: 1.65; margin-bottom: 10px; }
+  .why-text { font-size: 12px; color: #888; line-height: 1.65; font-style: italic; }
+
+  /* Small cards (warmup/cooldown) */
+  .small-card { border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; border-left: 3px solid #2a3a2a; background: var(--surface); cursor: pointer; transition: all .2s; user-select: none; }
+  .small-card.open { background: var(--surface2); border-left-color: var(--accent); }
+  .small-card.cooldown.open { border-left-color: #4a9eff; }
+  .small-card-header { display: flex; justify-content: space-between; align-items: center; }
+  .small-card-name { font-weight: 700; font-size: 13px; }
+  .small-card-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .small-card-right { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+  .small-card-body { display: none; margin-top: 10px; border-top: 1px solid #2a3a2a; padding-top: 10px; }
+  .small-card.open .small-card-body { display: block; }
+
+  /* Rest / notes */
+  .rest-note { background: var(--surface); border: 1px solid #2a3a2a; border-radius: 8px; padding: 10px 13px; font-size: 12px; color: #aaa; line-height: 1.6; margin-bottom: 16px; }
+  .rest-note strong { color: var(--text); }
+
+  /* Key principle box */
+  .principle-box { background: #0a0f1a; border: 1px solid #1a2a3a; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .principle-label { font-size: 10px; color: #4a9eff; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; font-family: monospace; }
+  .principle-item { font-size: 12px; color: #aaa; line-height: 1.8; padding-left: 14px; position: relative; }
+  .principle-item::before { content: "→"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+  /* Progression */
+  .prog-box { background: #091509; border: 1px solid #1a3a1a; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .prog-label { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; font-family: monospace; }
+  .prog-box ul { padding-left: 16px; font-size: 12px; color: #aaa; line-height: 2.1; }
+  .prog-box li strong { color: var(--text); }
+
+  /* Stage 3 preview */
+  .stage3-box { background: #0f0a1a; border: 1px solid #2a1a3a; border-radius: 10px; padding: 14px 16px; }
+  .stage3-label { font-size: 10px; color: #9b59b6; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; font-family: monospace; }
+  .stage3-moves { font-size: 12px; color: #aaa; line-height: 1.9; }
+  .stage3-hint { font-size: 11px; color: #444; margin-top: 6px; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">Kettlebell Program</div>
+<h1>Stage 2: Power &amp; Pattern</h1>
+<p class="subtitle">4–6 weeks · 4 days/week · After your morning walk · Tap any item to expand</p>
+
+<div class="banner banner-green">
+  <strong>✓ Stage 1 complete.</strong> You've built the hinge, squat, press, pull, and carry. Stage 2 adds speed, power, and the full movement chain — this is where kettlebells get fun.
+</div>
+
+<div class="banner banner-orange">
+  <strong>⚖ Weight:</strong> Swing &amp; Clean: 16 kg. Press: 14–16 kg. TGU: start with 8–12 kg and earn heavier. Carries: 20 kg.
+</div>
+
+<div class="banner banner-blue">
+  🎬 Each exercise links to an <strong>animated MuscleWiki demo</strong> — opens in your browser.
+</div>
+
+<!-- KEY PRINCIPLES -->
+<div class="principle-box">
+  <div class="principle-label">🔑 Stage 2 Principles</div>
+  <div class="principle-item">The <strong style="color:var(--text)">swing</strong> is the foundation of everything. Every hinge rep in Stage 1 was practice for this.</div>
+  <div class="principle-item" style="margin-top:6px">The <strong style="color:var(--text)">clean</strong> teaches you to receive load — don't muscle it up, use your hips.</div>
+  <div class="principle-item" style="margin-top:6px">The <strong style="color:var(--text)">Turkish Get-Up</strong> is slow and deliberate. If it feels hard, that's the point.</div>
+  <div class="principle-item" style="margin-top:6px">Power days (A &amp; C) are shorter and more intense. Strength days (B &amp; D) are steadier.</div>
+</div>
+
+<!-- TIMING -->
+<div class="section-header" onclick="toggle(this)">
+  <span>⏱ Session Timing (under 30 min)</span>
+  <span class="chevron">▼</span>
+</div>
+<div class="section-body">
+  <div class="timing-grid">
+    <div class="timing-card">
+      <div class="timing-phase">Power Days (A &amp; C)</div>
+      <div class="timing-row"><span>Warm-up</span><span class="timing-val">5 min</span></div>
+      <div class="timing-row"><span>4 exercises × 3 sets</span><span class="timing-val">18–20 min</span></div>
+      <div class="timing-row"><span>Cool-down</span><span class="timing-val">3 min</span></div>
+      <div class="timing-row total"><span>Total</span><span class="timing-val">~26–28 min</span></div>
+    </div>
+    <div class="timing-card">
+      <div class="timing-phase">Strength Days (B &amp; D)</div>
+      <div class="timing-row"><span>Warm-up</span><span class="timing-val">5 min</span></div>
+      <div class="timing-row"><span>4 exercises × 3 sets</span><span class="timing-val">20–22 min</span></div>
+      <div class="timing-row"><span>Cool-down</span><span class="timing-val">3 min</span></div>
+      <div class="timing-row total"><span>Total</span><span class="timing-val">~28–30 min</span></div>
+    </div>
+  </div>
+  <p class="timing-hint">TGU is timed, not rep-counted — 2 min per side replaces a full exercise slot on strength days.</p>
+</div>
+
+<!-- SCHEDULE -->
+<div class="section-header" onclick="toggle(this)">
+  <span>📅 Weekly Schedule</span>
+  <span class="chevron">▼</span>
+</div>
+<div class="section-body">
+  <div class="schedule-grid">
+    <div class="day-cell active"><div class="day-label">Mon</div><div class="day-rec">A · Power</div></div>
+    <div class="day-cell"><div class="day-label">Tue</div><div class="day-rec">Rest / Walk</div></div>
+    <div class="day-cell active"><div class="day-label">Wed</div><div class="day-rec">B · Strength</div></div>
+    <div class="day-cell"><div class="day-label">Thu</div><div class="day-rec">Rest / Walk</div></div>
+    <div class="day-cell active"><div class="day-label">Fri</div><div class="day-rec">C · Power</div></div>
+    <div class="day-cell active"><div class="day-label">Sat</div><div class="day-rec">D · Strength</div></div>
+    <div class="day-cell"><div class="day-label">Sun</div><div class="day-rec">Full Rest</div></div>
+  </div>
+  <p style="font-size:11px;color:var(--muted);margin-top:10px;font-style:italic">A and C are the same workout. B and D are the same workout. Repeat each twice per week.</p>
+</div>
+
+<!-- WARM-UP -->
+<div class="section-label" style="margin-top:4px">Warm-Up · ~5 min (every session)</div>
+
+<div class="small-card" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">Hip Hinge Drill (wall drill)</div><div class="small-card-meta">1 × 8 reps</div></div>
+    <span class="card-chevron">▼</span>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link guide" href="https://www.strongfirst.com/the-hip-hinge/" target="_blank">
+      <span class="demo-icon">📖</span>
+      <div><div class="demo-label">Reference Guide</div><div class="demo-name">Hip Hinge Wall Drill — StrongFirst ↗</div></div>
+    </a>
+    <p class="why-text">Stand a fist's width from a wall. Push hips back to touch it. This grooves the exact pattern of the swing before you add load or speed.</p>
+  </div>
+</div>
+
+<div class="small-card" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">Goblet Squat (bodyweight)</div><div class="small-card-meta">1 × 5, 3s hold at bottom</div></div>
+    <span class="card-chevron">▼</span>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-goblet-squat" target="_blank">
+      <span class="demo-icon">🎬</span>
+      <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Goblet Squat ↗</div></div>
+    </a>
+    <p class="why-text">Your Stage 1 staple. Now used purely as a hip opener and thoracic warm-up before heavier work.</p>
+  </div>
+</div>
+
+<div class="small-card" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">Dead Bug</div><div class="small-card-meta">1 × 5 each side</div></div>
+    <span class="card-chevron">▼</span>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link" href="https://musclewiki.com/exercise/dead-bug" target="_blank">
+      <span class="demo-icon">🎬</span>
+      <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Dead Bug ↗</div></div>
+    </a>
+    <p class="why-text">Core activation before power work. Keeps your lower back protected during swings and cleans.</p>
+  </div>
+</div>
+
+<div class="small-card" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">World's Greatest Stretch</div><div class="small-card-meta">1 × 4 each side</div></div>
+    <span class="card-chevron">▼</span>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link guide" href="https://grabgains.com/exercises/worlds-greatest-stretch" target="_blank">
+      <span class="demo-icon">📖</span>
+      <div><div class="demo-label">Reference Guide</div><div class="demo-name">World's Greatest Stretch ↗</div></div>
+    </a>
+    <p class="why-text">Hip flexors, thoracic rotation, hamstrings — all primed in one movement. Essential before TGU days.</p>
+  </div>
+</div>
+
+<!-- WORKOUT TABS -->
+<div class="section-label" style="margin-top:16px">Main Workout</div>
+<div class="workout-tabs">
+  <button class="tab active" id="tabA" onclick="switchWorkout('A')">
+    Workout A &amp; C <span class="tab-sub">Mon &amp; Fri · Power</span>
+  </button>
+  <button class="tab" id="tabB" onclick="switchWorkout('B')">
+    Workout B &amp; D <span class="tab-sub">Wed &amp; Sat · Strength</span>
+  </button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--power)"></div>Power</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--hinge)"></div>Hinge</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--press)"></div>Press</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--pull)"></div>Pull</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--carry)"></div>Carry</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--tgu)"></div>TGU</div>
+</div>
+
+<!-- WORKOUT A/C — POWER -->
+<div id="workoutA">
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">1</div>
+        <div>
+          <div class="card-name">Kettlebell Swing <span class="new-badge">NEW</span></div>
+          <div class="card-meta">3 sets × 10 reps</div>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(232,92,46,.15);color:var(--power);border:1px solid rgba(232,92,46,.3)">Power</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Romanian Deadlift + RDL Shrug Hold. The swing is your RDL with an explosive hip drive added. Same hinge, now with power.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-swing" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Swing ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×8 @ 16kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×12 @ 16–20kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Hike the bell back like a football snap — hips back, lats engaged. Then SNAP hips forward explosively. The bell floats to shoulder height from hip drive alone, not your arms. At the top: squeeze glutes hard, stand tall. Let it fall back and load the hinge again. This is a hinge, not a squat.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">The swing is the most transferable kettlebell movement — it builds explosive hip power, posterior chain strength, and conditioning simultaneously. Every deadlift, sprint, and jump in daily life uses this pattern.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">2</div>
+        <div>
+          <div class="card-name">Single-Leg RDL <span class="new-badge">NEW</span></div>
+          <div class="card-meta">3 sets × 6 each side</div>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(230,184,0,.15);color:var(--hinge);border:1px solid rgba(230,184,0,.3)">Hinge</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Romanian Deadlift. Same hinge pattern, now on one leg. Demands balance, hip stability, and glute strength independently on each side.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-single-leg-romanian-deadlift" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Single-Leg Romanian Deadlift ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×5 @ 12–14kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×6 @ 16kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Hold one bell in the opposite hand to your working leg (contralateral). Hinge at the hip, let the back leg float back as a counterbalance — keep the hips square to the floor, don't let them rotate open. Feel the glute and hamstring of the standing leg load up. Drive back to standing by squeezing the glute.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">Fixes side-to-side imbalances, trains single-leg stability, and directly carries over to walking, running, and stairs — any time you're on one foot.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">3</div>
+        <div>
+          <div class="card-name">Single-Arm Press (standing) <span class="new-badge">NEW</span></div>
+          <div class="card-meta">3 sets × 6 each side</div>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(155,89,182,.15);color:var(--press);border:1px solid rgba(155,89,182,.3)">Press</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Tall Kneeling Press + Half-Kneeling Press. You've earned your legs back. Standing now means your entire body is your base — glutes, core, lats all work together.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-single-arm-push-press" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Single-Arm Press ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×5 @ 14kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×6 @ 16kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Bell in rack position: resting on forearm, elbow tucked, fist at chin. Squeeze the glute on the pressing side. Take a breath, brace the core, then press straight up — cork-screw your hand so the knuckles face the ceiling at the top. Lock out the elbow fully overhead. Lower with control back to rack.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">The standing press integrates shoulder strength with full-body stability — the same chain used in any overhead lift, push, or throw in daily life.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">4</div>
+        <div><div class="card-name">Suitcase Carry</div><div class="card-meta">3 sets × 25m each side</div></div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(74,158,255,.15);color:var(--carry);border:1px solid rgba(74,158,255,.3)">Carry</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Same movement, heavier load. Your anti-lateral flexion core is now the anchor for every pressing and swinging movement.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-farmers-carry" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Farmer's Carry (same pattern) ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×20m @ 20kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×25m @ 24kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">One bell, one hand. Stand tall, pack the shoulder down. Walk without tilting or leaning toward the bell. The absence of movement is the movement — your job is to resist everything your body wants to do.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">Carrying heavy things on one side is one of the most functional real-world strength patterns. Groceries, luggage, kids — this is it.</p>
+    </div>
+  </div>
+
+</div><!-- end workoutA -->
+
+<!-- WORKOUT B/D — STRENGTH -->
+<div id="workoutB" style="display:none">
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">1</div>
+        <div>
+          <div class="card-name">Turkish Get-Up <span class="new-badge">NEW</span></div>
+          <div class="card-meta">3 sets × 2 each side (slow)</div>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(232,67,147,.15);color:var(--tgu);border:1px solid rgba(232,67,147,.3)">TGU</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Dead Bug (floor stability) + Half-Kneeling Press (single-arm overhead) + Farmer's Carry (loaded stability). The TGU combines all three into one continuous movement.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-turkish-get-up" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Turkish Get-Up ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×1 each side @ 8kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×2 each side @ 10–12kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Start light — the TGU is a movement practice, not a strength test. Keep your eyes on the bell the entire time. Move deliberately through each position: roll to elbow → hand → sweep the leg → half-kneel → stand. Then reverse every step back down. Never rush. If you lose the bell, the weight is too heavy.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">The TGU builds total-body coordination, shoulder stability, hip mobility, and core strength in every plane of motion simultaneously. It's considered by many coaches to be the single most complete human movement exercise in existence.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">2</div>
+        <div>
+          <div class="card-name">Kettlebell Clean <span class="new-badge">NEW</span></div>
+          <div class="card-meta">3 sets × 5 each side</div>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(232,92,46,.15);color:var(--power);border:1px solid rgba(232,92,46,.3)">Power</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Dead Stop Row + RDL. The clean is a swing that finishes in the rack position — it uses the same hinge and pull, but channels the power upward into your body.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-clean" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Clean ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×4 @ 14kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×5 @ 16kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Hike the bell back like a swing, then drive the hips. As the bell rises, pull your elbow back tight to your body and "thread" the bell into the rack — it should land softly on your forearm with zero wrist impact. If it's banging your wrist, you're swinging it in an arc instead of pulling it straight up your body.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">The clean teaches you to generate power and receive load — a critical athletic skill. It's also the gateway to the clean-and-press, one of the best full-body exercises in existence.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">3</div>
+        <div><div class="card-name">Goblet Squat (heavy)</div><div class="card-meta">3 sets × 8 reps</div></div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(74,158,255,.15);color:#4a9eff;border:1px solid rgba(74,158,255,.3)">Hinge</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Same movement, now loaded heavier. Your form is grooved — time to build real strength through this pattern.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-goblet-squat" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Goblet Squat ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×8 @ 20kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×8 @ 24kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Everything from Stage 1 applies — elbows inside knees, chest tall, drive through the foot. At this heavier load, brace your core like you're about to take a punch before each rep. The bell will try to pull you forward — resist it.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">Heavy goblet squats build genuine lower body strength while keeping the spine safe. This pattern directly transfers to sitting down, standing up, and any loaded squat in life.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="card-left">
+        <div class="card-num">4</div>
+        <div>
+          <div class="card-name">Renegade Row <span class="new-badge">NEW</span></div>
+          <div class="card-meta">3 sets × 5 each side</div>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="badge" style="background:rgba(39,174,96,.15);color:var(--pull);border:1px solid rgba(39,174,96,.3)">Pull</span>
+        <span class="card-chevron">▼</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bridge">↗ <strong>From Stage 1:</strong> Dead Stop Row + Dead Bug. Same pulling pattern, now in a plank — your core has to lock down completely while one arm moves.</div>
+      <a class="demo-link" href="https://musclewiki.com/exercise/kettlebell-renegade-row" target="_blank">
+        <span class="demo-icon">🎬</span>
+        <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Kettlebell Renegade Row ↗</div></div>
+      </a>
+      <div class="load-chips">
+        <div class="load-chip"><span class="lc-label">Wks 1–2: </span><span class="lc-val">3×4 @ 14kg</span></div>
+        <div class="load-chip"><span class="lc-label">Wks 3–6: </span><span class="lc-val">3×5 @ 16kg</span></div>
+      </div>
+      <div class="cue-label" style="color:var(--accent2)">Coaching Cue</div>
+      <p class="cue-text">Set up in a plank with hands on both bells, feet wide for stability. Before rowing, squeeze your entire body — glutes, abs, lats. Row one bell to your hip, keeping the elbow tight. Hips must stay completely square to the floor — zero rotation. If the hips twist, drop the weight.</p>
+      <div class="cue-label" style="color:#4a9eff">Why This Exercise</div>
+      <p class="why-text">Combines a horizontal pull with full-body anti-rotation — one of the most demanding core exercises you'll do. Builds the pulling strength and spinal stability needed for Stage 3 movements.</p>
+    </div>
+  </div>
+
+</div><!-- end workoutB -->
+
+<!-- REST NOTE -->
+<div class="rest-note" style="margin-top:8px">
+  <strong>⏱ Rest between sets:</strong> Power days (A &amp; C): 60s — you need recovery to express full power. Strength days (B &amp; D): 45–60s. TGU: rest 90s between sides — it's more demanding than it looks.
+</div>
+
+<!-- COOL-DOWN -->
+<div class="section-label">Cool-Down · ~3 min (every session)</div>
+
+<div class="small-card cooldown" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">90/90 Hip Stretch</div></div>
+    <div class="small-card-right">60s each side <span class="card-chevron">▼</span></div>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link guide" href="https://www.healthline.com/health/fitness/90-90-stretch" target="_blank">
+      <span class="demo-icon">📖</span>
+      <div><div class="demo-label">Reference Guide</div><div class="demo-name">90/90 Hip Stretch — Healthline ↗</div></div>
+    </a>
+    <p class="why-text">Hip external rotation recovery — essential after swings and single-leg work. Hold longer than you think you need to.</p>
+  </div>
+</div>
+
+<div class="small-card cooldown" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">Thoracic Rotation Stretch</div></div>
+    <div class="small-card-right">45s each side <span class="card-chevron">▼</span></div>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link guide" href="https://musclewiki.com/exercise/thoracic-rotation" target="_blank">
+      <span class="demo-icon">🎬</span>
+      <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Thoracic Rotation ↗</div></div>
+    </a>
+    <p class="why-text">Lie on your side, knees stacked at 90°. Rotate the top arm open to the sky. Unwinds the thoracic spine after pressing and TGU work.</p>
+  </div>
+</div>
+
+<div class="small-card cooldown" onclick="toggleCard(this)">
+  <div class="small-card-header">
+    <div><div class="small-card-name">Child's Pose</div></div>
+    <div class="small-card-right">60s <span class="card-chevron">▼</span></div>
+  </div>
+  <div class="small-card-body">
+    <a class="demo-link" href="https://musclewiki.com/exercise/child-pose" target="_blank">
+      <span class="demo-icon">🎬</span>
+      <div><div class="demo-label">Animated demo on MuscleWiki</div><div class="demo-name">Child's Pose ↗</div></div>
+    </a>
+    <p class="why-text">Arms extended, forehead down. Full lower back decompression. Every session should end here.</p>
+  </div>
+</div>
+
+<!-- PROGRESSION -->
+<div class="prog-box" style="margin-top:16px">
+  <div class="prog-label">✅ Progression Rules</div>
+  <ul>
+    <li><strong>Swing:</strong> Add 2 reps per set before adding weight. 3×15 clean → move to 3×10 at next weight.</li>
+    <li><strong>TGU:</strong> Add reps before weight. Perfect 3×3 each side before going heavier.</li>
+    <li><strong>Clean:</strong> Bell should land silently in rack. If it's loud or bruising, practice more before adding load.</li>
+    <li><strong>Everything else:</strong> Same as Stage 1 — hit top of rep range cleanly for 2 sessions, then add no more than <strong>4 kg</strong>.</li>
+    <li><strong>Ready for Stage 3</strong> when: swing is crisp at 20 kg, TGU is solid at 14 kg, clean feels automatic.</li>
+  </ul>
+</div>
+
+<!-- STAGE 3 PREVIEW -->
+<div class="stage3-box">
+  <div class="stage3-label">Stage 3 Preview</div>
+  <div class="stage3-moves">Double KB Front Squat · Clean &amp; Press · Snatch · Windmill · Weighted Carries Medley</div>
+  <div class="stage3-hint">Stage 3 combines everything into complex movements — where real athletic power is built.</div>
+</div>
+
+<script>
+  function toggle(header) {
+    header.classList.toggle('open');
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+  }
+
+  function toggleCard(card) {
+    card.classList.toggle('open');
+  }
+
+  function switchWorkout(w) {
+    document.getElementById('workoutA').style.display = w === 'A' ? 'block' : 'none';
+    document.getElementById('workoutB').style.display = w === 'B' ? 'block' : 'none';
+    document.getElementById('tabA').className = 'tab' + (w === 'A' ? ' active' : '');
+    document.getElementById('tabB').className = 'tab' + (w === 'B' ? ' active' : '');
+    const cards = document.getElementById('workout' + w).querySelectorAll('.card.open, .small-card.open');
+    cards.forEach(c => c.classList.remove('open'));
+  }
+
+  document.querySelectorAll('.demo-link').forEach(link => {
+    link.addEventListener('click', e => e.stopPropagation());
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  }
+</script>
+</body>
+</html>
