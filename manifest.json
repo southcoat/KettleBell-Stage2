@@ -1,14 +1,1 @@
-{
-  "name": "Kettlebell Stage 2",
-  "short_name": "KB Stage 2",
-  "description": "Stage 2 kettlebell program — power, strength, and functional movement",
-  "start_url": "index.html",
-  "display": "standalone",
-  "background_color": "#0a0f0a",
-  "theme_color": "#0a0f0a",
-  "orientation": "portrait",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
-}
+{"name":"Kettlebell Stage 2","short_name":"KB Stage 2","description":"Stage 2 kettlebell power and pattern routine","start_url":"index.html","display":"standalone","background_color":"#0a0f0a","theme_color":"#0a0f0a","orientation":"portrait","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
